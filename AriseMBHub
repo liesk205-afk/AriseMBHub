@@ -1,0 +1,144 @@
+loadstring(game:HttpGet("https://raw.githubusercontent.com/TEN_GITHUB_CUA_BAN/REPO_NAME/main/AriseMBHub.lua"))()
+
+-- ARISE MB HUB | NO FLY | MOBILE
+local P,RS,D=game:GetService("Players"),game:GetService("RunService"),game:GetService("Debris")
+local plr=P.LocalPlayer
+local c=plr.Character or plr.CharacterAdded:Wait()
+local h=c:WaitForChild("Humanoid")
+local r=c:WaitForChild("HumanoidRootPart")
+
+-- UI
+local g=Instance.new("ScreenGui",game.CoreGui)
+g.ResetOnSpawn=false
+local f=Instance.new("Frame",g)
+f.Size=UDim2.new(0,260,0,330)
+f.Position=UDim2.new(.05,0,.25,0)
+f.BackgroundColor3=Color3.fromRGB(30,30,30)
+Instance.new("UICorner",f).CornerRadius=UDim.new(0,12)
+
+local t=Instance.new("Frame",f)
+t.Size=UDim2.new(1,0,0,35)
+t.BackgroundColor3=Color3.fromRGB(45,45,45)
+
+local tl=Instance.new("TextLabel",t)
+tl.Size=UDim2.new(1,0,1,0)
+tl.Text="ARISE MB HUB"
+tl.TextScaled=true
+tl.TextColor3=Color3.new(1,1,1)
+tl.BackgroundTransparency=1
+
+local ct=Instance.new("Frame",f)
+ct.Position=UDim2.new(0,0,0,40)
+ct.Size=UDim2.new(1,0,1,-40)
+ct.BackgroundTransparency=1
+
+local function btn(tx,y)
+	local b=Instance.new("TextButton",ct)
+	b.Size=UDim2.new(1,-20,0,40)
+	b.Position=UDim2.new(0,10,0,y)
+	b.Text=tx
+	b.TextScaled=true
+	b.BackgroundColor3=Color3.fromRGB(50,50,50)
+	b.TextColor3=Color3.new(1,1,1)
+	Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+	return b
+end
+
+-- Drag
+do
+	local d,s,p
+	t.InputBegan:Connect(function(i)
+		if i.UserInputType==Enum.UserInputType.Touch then
+			d=true s=i.Position p=f.Position
+			i.Changed:Connect(function() if i.UserInputState==Enum.UserInputState.End then d=false end end)
+		end
+	end)
+	t.InputChanged:Connect(function(i)
+		if d then
+			local o=i.Position-s
+			f.Position=UDim2.new(p.X.Scale,p.X.Offset+o.X,p.Y.Scale,p.Y.Offset+o.Y)
+		end
+	end)
+end
+
+-- Speed
+local spd,sv=false,20
+local sb=btn("🚀 SPEED : OFF",0)
+local box=Instance.new("TextBox",ct)
+box.Size=UDim2.new(1,-20,0,35)
+box.Position=UDim2.new(0,10,0,45)
+box.PlaceholderText="Speed 20-1000"
+box.TextScaled=true
+box.BackgroundColor3=Color3.fromRGB(40,40,40)
+box.TextColor3=Color3.new(1,1,1)
+Instance.new("UICorner",box).CornerRadius=UDim.new(0,8)
+
+box.FocusLost:Connect(function()
+	local v=tonumber(box.Text)
+	if v then sv=math.clamp(v,20,1000) if spd then h.WalkSpeed=sv end end
+end)
+
+sb.MouseButton1Click:Connect(function()
+	spd=not spd
+	h.WalkSpeed=spd and sv or 16
+	sb.Text=spd and "🚀 SPEED : ON" or "🚀 SPEED : OFF"
+end)
+
+-- NoClip
+local nc=false
+local nb=btn("👻 NOCLIP : OFF",90)
+nb.MouseButton1Click:Connect(function()
+	nc=not nc
+	nb.Text=nc and "👻 NOCLIP : ON" or "👻 NOCLIP : OFF"
+end)
+
+RS.Stepped:Connect(function()
+	if nc then
+		for _,v in pairs(c:GetDescendants()) do
+			if v:IsA("BasePart") then v.CanCollide=false end
+		end
+	end
+end)
+
+-- Air Road
+local air,ah,st=false,-3,0.5
+local ab=btn("🛣 AIR ROAD : OFF",140)
+local up=btn("⬆ HEIGHT +",190)
+local dn=btn("⬇ HEIGHT -",240)
+
+ab.MouseButton1Click:Connect(function()
+	air=not air
+	ab.Text=air and "🛣 AIR ROAD : ON" or "🛣 AIR ROAD : OFF"
+end)
+up.MouseButton1Click:Connect(function() ah+=st end)
+dn.MouseButton1Click:Connect(function() ah-=st end)
+
+RS.Heartbeat:Connect(function()
+	if air then
+		local p=Instance.new("Part")
+		p.Size=Vector3.new(6,1,6)
+		p.Anchored=true
+		p.CanCollide=true
+		p.Transparency=1
+		p.CFrame=r.CFrame*CFrame.new(0,ah,0)
+		p.Parent=workspace
+		D:AddItem(p,.2)
+	end
+end)
+
+-- Hide UI
+local hb=Instance.new("TextButton",g)
+hb.Size=UDim2.new(0,70,0,35)
+hb.Position=UDim2.new(0,10,.9,0)
+hb.Text="🙈 HIDE"
+hb.TextScaled=true
+hb.BackgroundColor3=Color3.fromRGB(40,40,40)
+hb.TextColor3=Color3.new(1,1,1)
+Instance.new("UICorner",hb).CornerRadius=UDim.new(0,8)
+
+local hd=false
+hb.MouseButton1Click:Connect(function()
+	hd=not hd
+	f.Visible=not hd
+	hb.Text=hd and "👁 SHOW" or "🙈 HIDE"
+end)
